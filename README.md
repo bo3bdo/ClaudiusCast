@@ -181,7 +181,46 @@ https://example-stream.m3u8
 * الدولة: `region`
 * المشغل: mpv / vlc
 * شكل الواجهة بالكامل
- ---
+
+---
+
+## 👨‍💻 للمساهمين في التطوير
+
+هذا القسم للمطورين الذين يشاركون في تطوير السكربت (بدون تغيير محتوى المبرمج الأصلي).
+
+### بنية السكربت (Flow)
+
+```
+check_dependencies → [logo fetch] → loop:
+  show_welcome → show_channel_menu → validate_input → show_loading_steps
+  → play_stream (fetch_stream_url + mpv, مع retry)
+  → "Return to menu? [Y/n]"
+```
+
+* **إدخال المستخدم:** رقم القناة (1..N) مع إعادة الطلب عند إدخال غير صالح.
+* **جلب الرابط:** `fetch_stream_url(channel_id)` — طلبين (secure headers ثم fallback) مع `--max-time 15` و `--connect-timeout 5`.
+* **التشغيل:** حتى 3 محاولات مع إعادة جلب الرابط في كل محاولة؛ التأخير بين المحاولات 5 ثوانٍ.
+
+### متغيرات التكوين (Config)
+
+| المتغير | الافتراضي | الوصف |
+|---------|-----------|--------|
+| `API_URL` | `https://vavoo.to/mediahubmx-resolve.json` | نقطة نهاية resolve |
+| `MAX_RETRIES` | `3` | عدد محاولات جلب/تشغيل البث |
+| `RETRY_DELAY` | `5` | ثواني بين المحاولات |
+| `CURL_TIMEOUT` | `15` | أقصى وقت لطلب curl (ثانية) |
+| `CURL_CONNECT_TIMEOUT` | `5` | وقت اتصال curl (ثانية) |
+| `TEMP_LOGO_PATH` | `/tmp/loko.png` | مسار شعار overlay في mpv |
+| `LOG_DIR` | `~/.claudiuscast` | مجلد السجلات |
+
+**القنوات:** المصفوفات `CHANNEL_NAMES`, `CHANNEL_IDS`, و`CHANNEL_CATEGORIES`. كل معرف قناة 24 حرف hex يتوافق مع `https://vavoo.to/vavoo-iptv/play/<id>`.
+
+### السجلات (Logs)
+
+* الأخطاء تُسجَّل في: `~/.claudiuscast/error.log`
+* مخرجات mpv (بما فيها تحذيرات PipeWire) تُوجَّه إلى نفس الملف.
+
+---
 
 ## ⚠️ إخلاء المسؤولية
 
@@ -224,4 +263,3 @@ ClaudiusCast **مجاني بالكامل وبدون إعلانات**.
 Twitter: [@0xfa7b](https://x.com/0xfa7b)
 
 ---
-
